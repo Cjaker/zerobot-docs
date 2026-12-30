@@ -136,11 +136,12 @@ Game.unlockTaskBoardPreferenceSlot()
 | Field | Contents |
 | --- | --- |
 | `state` | A value from `Enums.TaskBoardBountyState`. |
-| `tasks` | Array of `{index, raceId, requiredKills, rewardExperience, rewardBountyPoints, currentKills, claimRewardType, taskGrade}`. |
+| `tasks` | Array of `{index, raceId, requiredKills, rewardExperience, rewardBountyPoints, rewardEliteBountyPoints, isElite, isEscalated, isBestiaryCompleted, rewardDust, rewardDustElite, currentKills, claimRewardType, taskGrade}`. `isElite`, `isEscalated`, and `isBestiaryCompleted` are booleans; the reward fields are numbers. The six fields added in client `15.40` are `rewardEliteBountyPoints`, `isElite`, `isEscalated`, `isBestiaryCompleted`, `rewardDust`, and `rewardDustElite`. On older clients, these fields remain `false` or `0`. |
 | `rerollTasks` | Server-reported reroll count. |
 | `dailyRerolls` | Compatibility alias for `rerollTasks`, not a separate balance. |
 | `rerollMode` | A value from `Enums.TaskBoardBountyRerollMode`. |
 | `selectedDifficulty` | Current Bounty difficulty. |
+| `canClaimRerollToken`, `rerollTokenAmount` | Boolean token claim availability and numeric token count, respectively. Added in client `15.40`; on older clients they remain `false` and `0`. |
 | `talismanLines` | Four entries with numeric `multiplier1`, `multiplier2`, boolean `upgradeAvailable`, and numeric `upgradeCost`. |
 | `preferenceSlots` | Entries with boolean `active`, numeric `preferredRaceId`, and numeric `unwantedRaceId`. |
 
