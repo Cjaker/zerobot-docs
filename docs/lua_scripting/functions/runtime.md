@@ -38,6 +38,31 @@ end
 
 Prefer relative paths in scripts that will be shared with other users.
 
+### `HTTP.get(url[, headers])` and `HTTP.post(url, body[, headers])`
+
+The packaged core library loads `HTTP` automatically. `HTTP.get` and `HTTP.post` wrap the native `httpGet` and `httpPost` globals and make a synchronous HTTP or HTTPS request from the current script. `httpPost` sends `body` as raw bytes; Lua strings containing NUL bytes are preserved. `headers` is an optional table with string names and string values, such as `{ ["Content-Type"] = "application/json" }`.
+
+Both functions return a table:
+
+| Field | Meaning |
+| --- | --- |
+| `ok` | `true` only when the transfer succeeds with an HTTP 2xx status. |
+| `status` | HTTP status code, or `0` if no response was received. |
+| `body` | Response bytes as a Lua string. Empty when the transfer fails. |
+| `error` | Transfer or validation error, or `nil` when an HTTP response completes, including 4xx/5xx responses. |
+
+```lua
+local url = "https://example.com/" -- replace with your endpoint
+local response = HTTP.get(url, { Accept = "application/json" })
+if not response.ok then
+    print(response.error or ("HTTP " .. tostring(response.status)))
+end
+
+local posted = HTTP.post(url, "hello", { ["Content-Type"] = "text/plain" })
+```
+
+URLs must start with `http://` or `https://`; redirects are not followed. The request and response bodies are limited to 1 MiB each, URLs to 8 KiB, and headers to 16 entries. Connection timeout is 3 seconds and total timeout is 8 seconds. `Host`, `Content-Length`, and `Transfer-Encoding` are managed by the client and cannot be supplied in `headers`. The API returns the response in memory and does not save or execute it. A request blocks its calling script until it completes or times out.
+
 ## Modified standard functions
 
 - `print(...)` joins compatible string/number arguments with tab characters and writes the result through ZeroBot's debug output. Use `JSON.encode(value)` before printing a table.

@@ -38,6 +38,31 @@ end
 
 Prefira caminhos relativos em scripts que serão compartilhados com outros usuários.
 
+### `HTTP.get(url[, headers])` e `HTTP.post(url, body[, headers])`
+
+O core empacotado carrega `HTTP` automaticamente. `HTTP.get` e `HTTP.post` encapsulam os globais nativos `httpGet` e `httpPost` e fazem uma requisição HTTP ou HTTPS síncrona a partir do script atual. `httpPost` envia `body` como bytes brutos; strings Lua com bytes NUL são preservadas. `headers` é uma tabela opcional com nomes e valores do tipo string, como `{ ["Content-Type"] = "application/json" }`.
+
+Ambas retornam uma tabela:
+
+| Campo | Significado |
+| --- | --- |
+| `ok` | `true` somente quando a transferência termina com status HTTP 2xx. |
+| `status` | Código de status HTTP, ou `0` se nenhuma resposta foi recebida. |
+| `body` | Bytes da resposta como string Lua. Vazio quando a transferência falha. |
+| `error` | Erro de transferência ou validação, ou `nil` quando uma resposta HTTP termina, inclusive com status 4xx/5xx. |
+
+```lua
+local url = "https://example.com/" -- substitua pelo seu endpoint
+local response = HTTP.get(url, { Accept = "application/json" })
+if not response.ok then
+    print(response.error or ("HTTP " .. tostring(response.status)))
+end
+
+local posted = HTTP.post(url, "hello", { ["Content-Type"] = "text/plain" })
+```
+
+A URL deve começar com `http://` ou `https://`; redirecionamentos não são seguidos. Os corpos da requisição e da resposta têm limite de 1 MiB cada, a URL de 8 KiB e os headers de 16 entradas. O timeout de conexão é de 3 segundos e o total de 8 segundos. `Host`, `Content-Length` e `Transfer-Encoding` são controlados pelo cliente e não podem ser informados em `headers`. A API retorna a resposta em memória e não a grava nem executa. A requisição bloqueia o script que a chamou até terminar ou atingir o timeout.
+
 ## Funções padrão modificadas
 
 - `print(...)` junta argumentos compatíveis do tipo string/número com tabulações e envia o resultado para a saída de debug do ZeroBot. Use `JSON.encode(value)` antes de imprimir uma tabela.
