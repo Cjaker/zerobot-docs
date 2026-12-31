@@ -22,6 +22,7 @@ Creature:getOutfit()
 Creature:getSkull()
 Creature:getIcon()
 Creature:getIcons()
+Creature:getLeaderMinionState()
 ```
 
 ### Code
@@ -91,6 +92,13 @@ function Creature:getIcon()
 -- Sample output format:
 -- {{type = 0,id = 16,count = 4},{type = 0,id = 17,count = 4},{type = 0,id = 18,count = 4}}
 function Creature:getIcons()
+
+--- Get the creature's leader/minion glow state.
+-- Available on client 15.30+; the value updates when the server sends a glow update for the creature.
+-- IMPORTANT: this information is only available if the creature appeared after ZeroBot was injected
+-- (the state is event-driven; glow established before injection is not read retroactively).
+-- @return 0=none, 1=leader, 2=minion, 3=both, or nil if the creature doesn't exist.
+function Creature:getLeaderMinionState()
 ```
 
 <!-- current-core-api:start -->

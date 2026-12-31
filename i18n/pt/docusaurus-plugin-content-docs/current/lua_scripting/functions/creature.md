@@ -22,6 +22,7 @@ Creature:getOutfit()
 Creature:getSkull()
 Creature:getIcon()
 Creature:getIcons()
+Creature:getLeaderMinionState()
 ```
 
 ### Código
@@ -85,6 +86,15 @@ function Creature:getSkull()
 --- Obtém o ícone da criatura.
 -- @return O ícone da criatura, consulte o valor retornado como Enums.CreatureIcons
 function Creature:getIcon()
+
+--- Obtém o estado de líder/minion da criatura (brilho da lista de batalha).
+-- Disponível a partir do client 15.30+; o valor é atualizado quando o servidor envia uma
+-- atualização de brilho para a criatura.
+-- IMPORTANTE: esta informação só está disponível se a criatura apareceu depois que o ZeroBot
+-- foi injetado (o estado é orientado a eventos; o brilho estabelecido antes da injeção não é
+-- lido retroativamente).
+-- @return 0=nenhum, 1=líder, 2=minion, 3=ambos, ou nil se a criatura não existir.
+function Creature:getLeaderMinionState()
 ```
 
 <!-- current-core-api:start -->
