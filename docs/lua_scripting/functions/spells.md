@@ -13,6 +13,7 @@ Spells.isInCooldown(id)
 Spells.getLeftCooldownTime(id)
 Spells.getLeftGroupCooldownTime(groupId)
 Spells.groupIsInCooldown(groupId)
+Spells.castAt(words, x, y, z)
 ```
 
 ### Code
@@ -59,6 +60,15 @@ function Spells.getLeftGroupCooldownTime(groupId)
 -- @param groupId (number) - The ID of the spell group, refer to this parameter as Enums.SpellGroups
 -- @return True if the spell group is in cooldown, false otherwise.
 function Spells.groupIsInCooldown(groupId)
+
+--- Cast a crosshair spell at a specific map position, independently of the current target.
+--- Only available on client versions 15.25 or newer.
+-- @param words (string) - The spell words to cast.
+-- @param x (number) - The x-coordinate of the target tile.
+-- @param y (number) - The y-coordinate of the target tile.
+-- @param z (number) - The z-coordinate of the target tile.
+-- @return true if the cast request was sent, or nil if it could not be sent.
+function Spells.castAt(words, x, y, z)
 ```
 
 <!-- current-core-api:start -->
@@ -66,4 +76,5 @@ function Spells.groupIsInCooldown(groupId)
 
 - `Spells.getDataById(id)` returns `{id, name, words, primaryGroup, secondaryGroup, vocations}`, or `nil` for an unknown spell. Vocation IDs use `Enums.Vocations`.
 - `Spells.getLeftGroupCooldownTime(groupId)` returns the remaining group cooldown in milliseconds. It returns `-1` when the group is unknown or is not on cooldown. Use `Enums.SpellGroups`.
+- `Spells.castAt(words, x, y, z)` sends a crosshair spell request targeted at a tile. It returns `true` when the packet was sent, or `nil` when the request could not be sent, including client versions older than 15.25 or empty `words`. A `true` return means the request was sent, not that the server accepted the cast.
 <!-- current-core-api:end -->

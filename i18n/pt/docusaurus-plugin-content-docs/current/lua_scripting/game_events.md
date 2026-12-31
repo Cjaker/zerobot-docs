@@ -49,6 +49,7 @@ Game.unregisterEvent(Game.Events.MAGIC_EFFECT, onMagicEffect)
 | `Game.Events.TASK_HUNTING_DATA` | `taskHuntingData` | Dados de Hunting Tasks ou uma atualização de slot são recebidos. Interprete `taskHuntingData.state` com `Enums.PreyTaskDataState`. |
 | `Game.Events.TASK_BOARD_DATA` | `taskBoardData` | Dados da janela Bounty, Weekly ou Shop são recebidos. Consulte a [API de Hunting Tasks](./functions/hunting_tasks). |
 | `Game.Events.BOSS_SLOT_UPDATE` | `bossSlotsData` | Um snapshot completo dos Boss Slots do Bosstiary é recebido do servidor. Consulte a [API de Boss Slots](./functions/game). |
+| `Game.Events.NPC_SHOP_UPDATE` | `shopData` | Ofertas de loja de NPC (`0x7A`) ou uma atualização da lista de itens vendáveis (`0x7B`) são recebidas. Consulte a [API de NPC](./functions/npc). |
 
 ## Payloads estruturados
 
@@ -69,6 +70,7 @@ Payloads comuns incluem:
 - `OPEN_STASH`: `stashItems`, com entradas contendo `itemId` e `count`, além de `freeSlots`.
 - `TASK_HUNTING_DATA`: ID do slot, estado e campos de Hunting Tasks específicos desse estado. Veja a seção Hunting Tasks na [API Game](./functions/game).
 - `BOSS_SLOT_UPDATE`: Boss Points, dois slots, boosted boss e bosses disponíveis para atribuição naquele momento. Consulte a [API de Boss Slots](./functions/game).
+- `NPC_SHOP_UPDATE`: nome do NPC, moeda, ofertas da loja e a lista mais recente de itens vendáveis com contagens do inventário. Consulte a [API de NPC](./functions/npc).
 
 Sempre proteja o acesso a campos opcionais e dados específicos de cada estado:
 
@@ -143,3 +145,7 @@ Registre o listener antes de abrir a janela e use somente snapshots completos na
 ## Bosstiary Boss Slots
 
 `Game.Events.BOSS_SLOT_UPDATE` (valor `23`) recebe uma tabela `bossSlotsData` quando chega um pacote completo dos Boss Slots, inclusive após `Game.requestBossSlots()` ou uma atualização pela janela nativa. Registre o listener antes de solicitar os dados. `availableBosses` pode estar vazio quando os dois slots estão ocupados; os nomes dependem de staticdata correspondente no cliente e podem ficar vazios para bosses customizados. O retorno `true` de uma ação significa que o pacote foi enviado, não que o servidor aceitou a mudança. Consulte a [API de Boss Slots](./functions/game) para os campos e a sequência segura de ações.
+
+## Dados da loja do NPC
+
+`Game.Events.NPC_SHOP_UPDATE` (valor `24`) recebe uma tabela `shopData` quando o servidor envia ofertas de loja de NPC (`0x7A`) ou atualiza a lista de itens vendáveis (`0x7B`). O mesmo snapshot está disponível por `Npc.getShopData()`. Registre o listener antes de abrir a loja do NPC. `offers` contém `{ itemId, subType, name, weight, buyPrice, sellPrice }`; entradas ocultas com ID de item `0` são omitidas. `saleItems` contém entradas `{ itemId, count }` da lista mais recente de itens vendáveis e reflete as contagens atuais do inventário do jogador aceitas pelo NPC. Os dados da loja são limpos ao sair/desconectar. O retorno `true` de `Npc.buy` ou `Npc.sell` significa que o pacote de solicitação foi enviado, não que o servidor aceitou a transação. Consulte a [API de NPC](./functions/npc) para detalhes.

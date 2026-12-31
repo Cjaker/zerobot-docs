@@ -49,6 +49,7 @@ Game.unregisterEvent(Game.Events.MAGIC_EFFECT, onMagicEffect)
 | `Game.Events.TASK_HUNTING_DATA` | `taskHuntingData` | Hunting Tasks data or a slot update is received. Interpret `taskHuntingData.state` with `Enums.PreyTaskDataState`. |
 | `Game.Events.TASK_BOARD_DATA` | `taskBoardData` | Bounty, Weekly or Shop window data is received. See the [Hunting Tasks API](./functions/hunting_tasks). |
 | `Game.Events.BOSS_SLOT_UPDATE` | `bossSlotsData` | A complete Bosstiary Boss Slots snapshot is received from the server. See the [Boss Slots API](./functions/game). |
+| `Game.Events.NPC_SHOP_UPDATE` | `shopData` | NPC shop offers (`0x7A`) or a sellable item list update (`0x7B`) is received. See the [NPC API](./functions/npc). |
 
 ## Structured payloads
 
@@ -69,6 +70,7 @@ Common payloads include:
 - `OPEN_STASH`: `stashItems`, containing entries with `itemId` and `count`, plus `freeSlots`.
 - `TASK_HUNTING_DATA`: a slot ID, state, and state-specific Hunting Tasks fields. See the Hunting Tasks section in the [Game API](./functions/game).
 - `BOSS_SLOT_UPDATE`: Boss Points, two slots, boosted boss, and bosses currently available for assignment. See the [Boss Slots API](./functions/game).
+- `NPC_SHOP_UPDATE`: NPC name, currency, shop offers, and the latest sellable item list with inventory counts. See the [NPC API](./functions/npc).
 
 Always guard optional fields and state-specific data:
 
@@ -143,3 +145,7 @@ Register the listener before opening a window, and use only complete snapshots f
 ## Bosstiary Boss Slots
 
 `Game.Events.BOSS_SLOT_UPDATE` (value `23`) receives one `bossSlotsData` table when a complete Boss Slots packet arrives, including after `Game.requestBossSlots()` or a native-window update. Register the listener before requesting data. `availableBosses` can be empty when both slots are occupied; boss names require matching client staticdata and may be empty for custom bosses. A `true` return from a Boss Slots action means its packet was sent, not that the server accepted the change. See the [Boss Slots API](./functions/game) for the payload fields and safe action sequence.
+
+## NPC shop data
+
+`Game.Events.NPC_SHOP_UPDATE` (value `24`) receives one `shopData` table when the server sends NPC shop offers (`0x7A`) or updates the sellable item list (`0x7B`). The same snapshot is available through `Npc.getShopData()`. Register the listener before opening the NPC shop. `offers` contains `{ itemId, subType, name, weight, buyPrice, sellPrice }`; hidden entries with item ID `0` are omitted. `saleItems` contains `{ itemId, count }` entries from the latest sellable-item list and reflects the player's current inventory counts accepted by the NPC. Shop data is cleared on logout/disconnect. A `true` return from `Npc.buy` or `Npc.sell` means the request packet was sent, not that the server accepted the transaction. See the [NPC API](./functions/npc) for details.

@@ -107,7 +107,8 @@ Game.Events = {
     ALARM = 20,
     TASK_HUNTING_DATA = 21,
     TASK_BOARD_DATA = 22,
-    BOSS_SLOT_UPDATE = 23
+    BOSS_SLOT_UPDATE = 23,
+    NPC_SHOP_UPDATE = 24
 }
 
 --- Turn the player in a specified direction.
